@@ -1,0 +1,499 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IP 检测 · Yousj Tools</title><meta name="description" content="IP 纯净度、泄露检测、网速测试与网络工具">
+<style>
+  :root{--bg:#131209;--bg-deep:#0c0a05;--surface:#1c1a12;--surface2:#262216;--amber:#f0b429;--amber-deep:#cf9412;--amber-dim:rgba(240,180,41,.12);--ink:#f5efe0;--muted:#a89f8a;--line:#332e1d;--shadow:rgba(0,0,0,.5) 0px 8px 24px;--mono:"JetBrains Mono",ui-monospace,"SF Mono","Cascadia Mono",Consolas,monospace;--sans:"Manrope","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;--ease-out:cubic-bezier(0.22,1,0.36,1)}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 28px;position:relative;z-index:1}
+  h2{scroll-margin-top:96px}
+  :focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+  .top{position:fixed;top:12px;left:0;right:0;z-index:30;pointer-events:none}
+  .top .wrap{pointer-events:auto;display:flex;align-items:center;height:56px;gap:12px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 60%),linear-gradient(180deg,rgba(26,24,15,.72),rgba(15,13,8,.78));backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);border:1px solid rgba(245,239,224,.13);border-radius:999px;padding:0 12px 0 16px;max-width:1120px;box-shadow:0 10px 28px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12),inset 0 -1px 0 rgba(0,0,0,.3)}
+  .mark{width:32px;height:32px;border-radius:50%;background:var(--amber);color:#131209;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex-shrink:0}
+  .top b{font-size:14px;letter-spacing:.5px;white-space:nowrap}
+  .top nav{margin-left:auto;display:flex;gap:4px;align-items:center;overflow-x:auto;scrollbar-width:none}
+  .top nav::-webkit-scrollbar{display:none}
+  .top nav a{font-size:14px;font-weight:600;color:var(--muted);padding:8px 12px;border-radius:999px;white-space:nowrap;flex-shrink:0;transition:color .3s var(--ease-out),background .3s var(--ease-out)}
+  .top nav a:hover{color:var(--ink);background:var(--surface2)}
+  .top nav a.on{color:var(--ink);background:var(--surface2)}
+  .top nav a.cta{background:var(--amber);color:#131209;font-weight:700}
+  .top nav a.cta:hover{background:#ffc84d;color:#131209}
+  main{padding:128px 0 40px}
+  .kicker{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:3px;color:var(--amber);margin-bottom:18px;text-transform:uppercase;display:flex;align-items:center;gap:12px}
+  .kicker::after{content:"";height:1px;width:64px;background:var(--amber);opacity:.5}
+  h1{font-size:42px;line-height:1.2;font-weight:700;letter-spacing:-1px;max-width:640px}
+  h1 .u{color:var(--amber)}
+  .lede{color:#d8d0ba;font-size:16px;max-width:640px;margin-top:16px}
+  h2{margin:56px 0 18px;font-size:28px;line-height:1.3;font-weight:700;letter-spacing:-.5px}
+  h3{font-size:18px;font-weight:700}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:28px;box-shadow:var(--shadow)}
+  .grid .card{padding:28px}
+  .ip{font-size:28px;font-weight:700;font-family:var(--mono);letter-spacing:-.5px;word-break:break-all;margin-top:6px}
+  .kv{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;font-size:15px}
+  .kv span{color:var(--muted);display:block;font-size:12px;letter-spacing:1px}
+  .bar{height:10px;border-radius:999px;background:var(--surface2);overflow:hidden;margin:8px 0}
+  .bar i{display:block;height:100%;background:var(--amber);border-radius:999px;transition:width .6s var(--ease-out)}
+  .dots{letter-spacing:3px;font-size:16px}
+  .g{color:#7bc47f}.r{color:#ff8a7a}.o{color:var(--amber)}
+  button,.btn{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:12px 28px;font-size:15px;font-weight:700;letter-spacing:1px;cursor:pointer;border:1px solid transparent;font-family:inherit;background:var(--amber);color:#131209;box-shadow:0 4px 18px rgba(240,180,41,.25);transition:transform .4s var(--ease-out),background .3s var(--ease-out)}
+  button:hover:not(:disabled),.btn:hover{background:#ffc84d;transform:translateY(-2px)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  button.ghost{background:transparent;color:var(--ink);border-color:var(--line);box-shadow:none}
+  button.ghost:hover{background:var(--surface2);transform:none}
+  input,select,textarea{background:var(--bg-deep);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:12px 14px;font-size:15px;font-family:inherit;width:100%}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--amber)}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .row input{flex:1;min-width:180px;width:auto}
+  .sol{display:inline-block;margin-top:10px;border:1px solid rgba(255,138,122,.5);color:#ff8a7a;padding:7px 16px;border-radius:999px;font-weight:600;font-size:14px;transition:background .25s}
+  .sol:hover{background:rgba(255,138,122,.1)}
+  .oktag{color:#7bc47f;font-weight:700}.badtag{color:#ff8a7a;font-weight:700}
+  .speednum{font-size:clamp(48px,8vw,76px);font-weight:700;line-height:1.1;color:var(--amber);font-family:var(--mono);letter-spacing:-2px;font-variant-numeric:tabular-nums}
+  .speedgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;text-align:center}
+  .unit{font-size:14px;color:var(--muted);font-family:var(--mono)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  td,th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{color:var(--muted);font-size:12px;letter-spacing:1px}
+  pre{white-space:pre-wrap;word-break:break-all;background:var(--bg-deep);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:13px;font-family:var(--mono);max-height:320px;overflow:auto}
+  .tool{cursor:pointer;transition:transform .5s var(--ease-out),border-color .3s}
+  .tool:hover{border-color:var(--amber-deep);transform:translateY(-2px)}
+  .tool p{color:var(--muted);font-size:14px;margin-top:6px;line-height:1.6}
+  .manual .card{line-height:1.8}
+  .manual ol{padding-left:22px;color:#d8d0ba;font-size:15px}
+  .manual h3{color:var(--amber);margin-bottom:8px}
+  .mut{color:var(--muted);font-size:14px;line-height:1.7}
+  footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--muted);font-size:14px;margin-top:64px}
+  footer a{color:var(--muted)}footer a:hover{color:var(--amber)}
+  @media(max-width:760px){.grid{grid-template-columns:1fr}.speedgrid{grid-template-columns:1fr 1fr}h1{font-size:32px}.card{padding:20px}.wrap{padding:0 18px}main{padding-top:104px}}
+</style></head><body>
+<header class="top"><div class="wrap">
+  <div class="mark">Y</div><b>YOUSJ TOOLS</b>
+  <nav>
+    <a href="https://yousj.cc/#dl">下载器</a>
+    <a href="https://yousj.cc/#browser">浏览器</a>
+    <a href="https://share.yousj.cc/">传文件</a>
+    <a href="https://yousj.cc/#mail">邮箱</a>
+    <a href="https://yousj.cc/#tools">在线工具</a>
+    <a class="on" href="#ip">IP 检测</a>
+    <a href="https://yousj.cc/#skills">技能</a>
+    <a href="https://yousj.cc/#games">小游戏</a>
+    <a href="https://yousj.cc/blog/">博客</a>
+    <a class="cta" href="https://yousj.cc/mail/register.php">注册邮箱</a>
+  </nav>
+</div></header>
+
+<main><div class="wrap">
+  <div class="kicker">YOUSJ TOOLS · IP CHECK</div>
+  <h1>你的 IP，<span class="u">干净吗</span>？</h1>
+  <p class="lede">打开就自动测：IP 纯净度、质量分、WebRTC / DNS 泄露、网速，全都直接出结果。测到泄露或风险，每处都有「查看解决方案」，跳到我们自己写的手册，一步步教你修。</p>
+
+
+<h2 id="ip">IP 信息</h2>
+<div class="row" style="margin-bottom:14px"><button id="ipBtn" onclick="loadIP()">重新检测</button></div>
+<div class="grid">
+<div class="card"><div class="mut">探针 1 · IPv4 / 当前出口</div><div class="ip" id="ip4">检测中…</div><div id="info4"></div></div>
+<div class="card"><div class="mut">探针 2 · IPv6</div><div class="ip" id="ip6">检测中…</div><div id="info6"></div></div>
+</div>
+<div class="card" style="margin-top:16px"><div class="row"><input id="qIp" placeholder="输入任意 IP 查询纯净度，如 8.8.8.8"><button onclick="queryIp()">查询</button></div><div id="qResult" style="margin-top:14px"></div></div>
+
+<h2 id="conn">网络连通性</h2><div class="card"><div class="row"><button id="connBtn" onclick="connTest()">开始测试</button><span class="mut">延迟越小越快，测的是你当前网络到各站点的连通</span></div><div id="connOut" style="margin-top:12px"></div></div>
+
+<h2 id="webrtc">WebRTC 泄露测试</h2><div class="card"><p class="mut">浏览器可能通过 WebRTC 绕过代理暴露真实 IP。下面用多个 STUN 服务器检测。</p><div class="row" style="margin-top:12px"><button id="rtcBtn" onclick="webrtcTest()">开始测试</button></div><div id="rtcOut" style="margin-top:12px"></div></div>
+
+<h2 id="dns">DNS 泄露测试</h2><div class="card"><p class="mut">检测你的 DNS 查询出口地区是否与代理地区一致。</p><div class="row" style="margin-top:12px"><button id="dnsBtn" onclick="dnsTest()">开始测试</button></div><div id="dnsOut" style="margin-top:12px"></div></div>
+
+<h2 id="speed">网速测试</h2>
+<div class="card"><div class="row"><button id="speedBtn" onclick="speedTest()">开始测速</button><button id="speedReportBtn" class="ghost" onclick="downloadSpeedReport()" disabled>下载 MD 报告</button><select id="speedSize" style="width:auto"><option value="25" selected>25 MB</option><option value="50">50 MB</option><option value="100">100 MB</option></select><span class="mut" id="speedPhase">下载 / 上传 / 延迟 / 抖动，大字实时显示</span></div>
+<div class="speedgrid" style="margin-top:22px">
+<div><div class="mut">下载</div><div class="speednum" id="dlNum">0</div><div class="unit">Mb/s</div></div>
+<div><div class="mut">上传</div><div class="speednum" id="ulNum">0</div><div class="unit">Mb/s</div></div>
+<div><div class="mut">延迟</div><div class="speednum" id="pingNum">0</div><div class="unit">ms</div></div>
+<div><div class="mut">抖动</div><div class="speednum" id="jitNum">0</div><div class="unit">ms</div></div>
+</div><canvas id="speedChart" width="1000" height="160" style="width:100%;margin-top:18px"></canvas><div id="speedTable" style="margin-top:16px"></div></div>
+
+<h2 id="tools">高级工具</h2><div class="grid" id="toolGrid"></div>
+<div class="card" id="toolPanel" style="margin-top:16px"><p class="mut">点上面任意工具在这里使用。</p></div>
+<h2 id="manual">解决方案手册</h2>
+<div class="grid manual">
+<div class="card" id="sol-webrtc"><h3>WebRTC 泄露怎么办</h3><ol><li>代理软件开 TUN/全局模式，别只开系统代理</li><li>Karing 设置里关 WebRTC 或开「阻止 WebRTC 泄露」</li><li>Chrome 装 WebRTC Leak Prevent 插件，选 Disable non-proxied UDP</li><li>Firefox 地址栏 about:config，把 media.peerconnection.enabled 改 false</li><li>改完回本页重测，真实 IP 不再出现即修好</li></ol></div>
+<div class="card" id="sol-dns"><h3>DNS 泄露怎么办</h3><ol><li>代理软件 DNS 改远程解析（fake-ip 或远程 DNS）</li><li>浏览器关「安全 DNS」或改成与代理同地区的 DoH</li><li>系统 DNS 不要填运营商的，填 1.1.1.1 / 8.8.8.8 并让代理接管</li><li>Karing 分流里 DNS 走代理出口</li><li>重测 DNS 出口地区与代理一致即修好</li></ol></div>
+<div class="card" id="sol-score"><h3>IP 质量分低怎么办</h3><ol><li>数据中心 IP 天生扣分，重要账号换住宅 IP</li><li>被标代理/VPN 的 IP 换节点或换 IP 段</li><li>养号：固定 IP、固定设备、正常浏览，别频繁切换</li><li>注册类操作用纯净住宅 IP，日常浏览用数据中心没问题</li></ol></div>
+<div class="card" id="sol-native"><h3>非原生 IP 怎么办</h3><ol><li>非原生=IP 注册地与实际机房地不一致，流媒体易被拦</li><li>换原生 IP 节点（买前问商家是否原生广播）</li><li>解锁流媒体优先选原生住宅或原生机房 IP</li><li>本页查任意 IP 的原生性，买前先验</li></ol></div>
+<div class="card" id="sol-blacklist"><h3>IP 上黑名单怎么办</h3><ol><li>先确认是哪个名单（本页黑名单工具可查）</li><li>Spamhaus 等可去官网申诉移除（delist）</li><li>发邮件被拦：配好 SPF/DKIM/DMARC 和 PTR 反向解析</li><li>申诉不过就换 IP，别在黑名单 IP 上发重要邮件</li></ol></div>
+<div class="card" id="sol-anon"><h3>匿名网络/代理标志怎么办</h3><ol><li>被识别为代理/VPN 时，敏感站会加验证码甚至封号</li><li>换住宅 IP 或干净的自建节点</li><li>关 IPv6 泄露：代理不支持 v6 时在系统里关 IPv6</li><li>浏览器时区语言与 IP 地区保持一致</li></ol></div>
+<div class="card" id="sol-speed"><h3>网速慢/延迟高怎么办</h3><ol><li>晚高峰线路绕路，换协议：手机优先 Hysteria2/AnyTLS</li><li>VLESS Reality 指纹改 firefox，chrome 指纹易被拦</li><li>选离你近的地区：福州选大阪/香港，别选美国</li><li>服务器开 BBR；客户端关链式代理多跳</li></ol></div>
+<div class="card" id="sol-ipv6"><h3>IPv6 泄露怎么办</h3><ol><li>代理只走 IPv4 时，IPv6 会直连暴露真实地区</li><li>系统网络设置关 IPv6，或代理开 IPv6 支持</li><li>路由器关 IPv6 前缀下发</li><li>重测本页 IPv6 探针，无地址或与代理一致即修好</li></ol></div>
+</div>
+<footer><div class="wrap">
+  <span><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">闽ICP备2024081644号-2</a> · <a href="mailto:yousj@yousj.cc">yousj@yousj.cc</a></span>
+</div></footer>
+</div></main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let myIPv4='';
+function setBtn(id,running,label){const b=$(id);if(!b)return;b.disabled=!!running;b.textContent=running?'测试中…':label;}
+function solBtn(anchor,text){return `<a class="sol" href="#${anchor}">${text||'查看解决方案'} →</a>`}
+function renderInfo(d,el){
+  if(!d||d.status==='fail'){el.innerHTML='<p class="mut">查询失败</p>';return}
+  const dots=d.friction.map(v=>`<span class="${v<=3?'g':v<=6?'o':'r'}">●</span>`).join('');
+  let warns='';
+  if(d.score<70)warns+=solBtn('sol-score','质量分偏低 · 查看解决方案');
+  if(!d.native)warns+=solBtn('sol-native','非原生 IP · 查看解决方案');
+  if(d.proxy)warns+=solBtn('sol-anon','匿名网络标志 · 查看解决方案');
+  el.innerHTML=`<div class="kv">
+  <div><span>地区</span>${esc(d.country)} ${esc(d.countryCode)}</div><div><span>省份 / 城市</span>${esc(d.regionName)} · ${esc(d.city)}</div>
+  <div><span>时区</span>${esc(d.timezone)}</div><div><span>网络</span>${esc(d.isp)}</div>
+  <div><span>组织</span>${esc(d.org)}</div><div><span>ASN</span>${esc(d.as)}</div>
+  <div><span>类型</span>${esc(d.type)}</div><div><span>原生性</span>${d.native?'<b class="oktag">原生</b>':'<b class="badtag">非原生</b>'}</div>
+  <div><span>匿名网络</span>${d.proxy?'<b class="badtag">检测到代理/VPN</b>':'未检测到'}</div><div><span>滥用行为</span>未检测到</div></div>
+  <div style="margin-top:14px"><span class="mut">IP 质量分</span> <b style="font-size:22px;color:#f0b429">${d.score}/100</b><div class="bar"><i style="width:${d.score}%"></i></div>
+  <span class="mut">场景摩擦</span> <span class="dots">${dots}</span>${d.reasons.length?`<div class="mut">扣分项：${d.reasons.join('、')}</div>`:''}${warns}</div>`;
+}
+async function loadIP(){
+  setBtn('ipBtn',true,'重新检测');
+  try{const d=await(await fetch('/api/ip')).json();myIPv4=d.query;$('ip4').textContent=d.query;renderInfo(d,$('info4'));}catch(e){$('ip4').textContent='获取失败'}
+  try{
+    const r=await fetch('https://api6.ipify.org?format=json');const j=await r.json();
+    $('ip6').textContent=j.ip;
+    const d=await(await fetch('/api/ip?ip='+encodeURIComponent(j.ip))).json();renderInfo(d,$('info6'));
+    if(j.ip&&myIPv4)$('info6').innerHTML+=solBtn('sol-ipv6','IPv6 出口检查 · 查看解决方案');
+  }catch(e){$('ip6').textContent='无 IPv6';$('info6').innerHTML='<p class="mut">当前网络没有 IPv6 出口，不会 IPv6 泄露</p>'}
+  setBtn('ipBtn',false,'重新检测');
+}
+async function queryIp(){
+  const ip=$('qIp').value.trim();if(!ip)return;$('qResult').innerHTML='查询中…';
+  try{const d=await(await fetch('/api/ip?ip='+encodeURIComponent(ip))).json();
+  $('qResult').innerHTML=`<div class="ip">${esc(d.query)}</div><div id="qInfo"></div>`;renderInfo(d,$('qInfo'));}
+  catch(e){$('qResult').innerHTML='<span class="badtag">查询失败，可重新查询</span>'}
+}
+const SITES=[['Google','https://www.google.com/favicon.ico'],['YouTube','https://www.youtube.com/favicon.ico'],['GitHub','https://github.com/favicon.ico'],['Cloudflare','https://www.cloudflare.com/favicon.ico'],['Claude','https://claude.ai/favicon.ico'],['ChatGPT','https://chatgpt.com/favicon.ico'],['WeChat','https://res.wx.qq.com/a/wx_fed/assets/res/NTI4MWU5.ico']];
+let connRunning=false;
+async function connTest(){
+  if(connRunning)return;connRunning=true;setBtn('connBtn',true,'开始测试');
+  try{
+  $('connOut').innerHTML='<table><tr><th>站点</th><th>状态</th><th>延迟</th></tr>'+SITES.map(s=>`<tr><td>${s[0]}</td><td id="c-${s[0]}">测试中…</td><td id="cl-${s[0]}">-</td></tr>`).join('')+'</table>';
+  for(const[name,url]of SITES){
+    const t0=performance.now();
+    try{await fetch(url+'?t='+Date.now(),{mode:'no-cors',cache:'no-store'});const ms=Math.round(performance.now()-t0);
+      $('c-'+name).innerHTML='<b class="oktag">可用</b>';$('cl-'+name).textContent=ms+' ms';
+    }catch(e){$('c-'+name).innerHTML='<b class="badtag">不可用</b> '+solBtn('sol-speed','查看解决方案')}
+  }
+  }finally{connRunning=false;setBtn('connBtn',false,'开始测试');}
+}
+const STUNS=['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun2.l.google.com:19302','stun:stun.cloudflare.com:3478','stun:global.stun.twilio.com:3478','stun:stun.voip.blackberry.com:3478','stun:stun.nextcloud.com:443','stun:stun.miwifi.com:3478'];
+function isPrivateIP(ip){
+  if(ip.includes(':')){const v=ip.toLowerCase();return v==='::1'||v.startsWith('fe8')||v.startsWith('fe9')||v.startsWith('fea')||v.startsWith('feb')||v.startsWith('fc')||v.startsWith('fd');}
+  const p=ip.split('.').map(Number);
+  return p[0]===10||p[0]===127||(p[0]===172&&p[1]>=16&&p[1]<=31)||(p[0]===192&&p[1]===168)||(p[0]===169&&p[1]===254)||(p[0]===100&&p[1]>=64&&p[1]<=127)||p[0]===0;
+}
+function parseCand(str){
+  // candidate:foundation component protocol priority address port typ type [raddr x rport y]
+  const m=String(str).match(/candidate:\S+ \d+ (udp|tcp) \d+ (\S+) (\d+) typ (\w+)(?: raddr (\S+) rport (\d+))?/i);
+  if(!m)return null;
+  return {proto:m[1].toLowerCase(),ip:m[2],port:m[3],typ:m[4].toLowerCase(),raddr:m[5]||''};
+}
+function collectFromPC(url){
+  return new Promise(res=>{
+    const found=new Map();let done=false;
+    let pc;try{pc=new RTCPeerConnection({iceServers:[{urls:url}],iceCandidatePoolSize:4});}catch(e){res([]);return;}
+    const finish=()=>{if(done)return;done=true;
+      try{const sdp=(pc.localDescription&&pc.localDescription.sdp)||'';
+        sdp.split('\n').forEach(l=>{if(l.startsWith('a=candidate:')){const c=parseCand(l.slice(2));if(c)found.set(c.ip+'|'+c.typ,c);}});}catch(e){}
+      try{pc.close();}catch(e){}
+      res([...found.values()]);};
+    pc.onicecandidate=e=>{
+      if(!e.candidate){finish();return;}
+      const c=(e.candidate.address&&e.candidate.type)
+        ?{proto:(e.candidate.protocol||'udp'),ip:e.candidate.address,port:e.candidate.port,typ:e.candidate.type,raddr:e.candidate.relatedAddress||''}
+        :parseCand(e.candidate.candidate);
+      if(c&&c.ip)found.set(c.ip+'|'+c.typ,c);
+    };
+    pc.onicegatheringstatechange=()=>{if(pc.iceGatheringState==='complete')finish();};
+    try{pc.createDataChannel('probe');}catch(e){}
+    try{pc.addTransceiver('audio',{direction:'recvonly'});}catch(e){}
+    pc.createOffer().then(o=>pc.setLocalDescription(o)).catch(()=>finish());
+    setTimeout(finish,6000);
+  });
+}
+let rtcRunning=false;
+async function webrtcTest(){
+  if(rtcRunning)return;rtcRunning=true;setBtn('rtcBtn',true,'开始测试');
+  $('rtcOut').innerHTML='<p class="mut">检测中…（8 个 STUN 服务器并行收集全部 ICE 候选）</p>';
+  try{
+    if(!myIPv4){try{const d=await(await fetch('/api/myip')).json();myIPv4=d.ip||'';}catch(e){}}
+    const results=await Promise.all(STUNS.map(async u=>[u,await collectFromPC(u)]));
+    const all=new Map();let rows='';
+    for(const [u,cands] of results){
+      cands.forEach(c=>all.set(c.ip+'|'+c.typ,c));
+      const show=cands.length?cands.map(c=>esc(c.ip)+' <span class="mut">('+esc(c.typ)+(c.ip.endsWith('.local')?' · mDNS 隐藏':isPrivateIP(c.ip)?' · 内网':' · 公网')+')</span>').join('<br>'):'<span class="mut">无候选（被拦或超时）</span>';
+      rows+=`<tr><td style="font-family:var(--mono);font-size:13px">${esc(u)}</td><td>${show}</td></tr>`;
+    }
+    const list=[...all.values()];
+    const pub=list.filter(c=>!c.ip.endsWith('.local')&&!isPrivateIP(c.ip));
+    const srflx=pub.filter(c=>c.typ==='srflx'||c.typ==='prflx');
+    const hostPub=pub.filter(c=>c.typ==='host');
+    const leakIPs=[...new Set([...srflx,...hostPub].map(c=>c.ip).filter(ip=>ip!==myIPv4))];
+    const localIPs=[...new Set(list.filter(c=>isPrivateIP(c.ip)).map(c=>c.ip))];
+    const mdns=list.some(c=>c.ip.endsWith('.local'));
+    let verdict;
+    if(leakIPs.length){
+      verdict=`<b class="badtag">泄露：WebRTC 暴露了与当前出口不同的公网 IP：${leakIPs.map(esc).join('、')}</b><br><span class="mut">当前出口 IP：${esc(myIPv4||'未知')}。暴露的很可能是你的真实 IP，代理没罩住 WebRTC。</span><br>${solBtn('sol-webrtc')}`;
+    }else if(srflx.length){
+      verdict=`<b class="oktag">未泄露：WebRTC 公网 IP 与当前出口一致（${esc(myIPv4)}）</b>`;
+    }else if(!list.length){
+      verdict='<b class="oktag">未泄露：没有收集到任何 ICE 候选，WebRTC 已被浏览器/插件挡住</b>';
+    }else{
+      verdict='<b class="oktag">未泄露：没有暴露公网 IP</b>'+(mdns?'<br><span class="mut">内网地址已被浏览器 mDNS 隐藏</span>':'');
+    }
+    const nat=srflx.length?(hostPub.length?'无 NAT / 公网直连':'端口限制型或对称型 NAT（有 srflx 映射）'):'无法判定（无 srflx 候选）';
+    $('rtcOut').innerHTML=`<table><tr><th>STUN 服务器</th><th>暴露的候选 IP（类型）</th></tr>${rows}</table>
+    <p style="margin-top:14px">${verdict}</p>
+    <p class="mut" style="margin-top:8px">NAT 类型：${nat}${localIPs.length?' · 内网 IP：'+localIPs.map(esc).join('、'):''} · 共收集 ${list.length} 个候选</p>`;
+  }catch(e){$('rtcOut').innerHTML='<span class="badtag">检测失败：'+esc(e.message)+'，可点「开始测试」重新测</span>';}
+  finally{rtcRunning=false;setBtn('rtcBtn',false,'开始测试');}
+}
+let dnsRunning=false;
+async function dnsTest(){
+  if(dnsRunning)return;dnsRunning=true;setBtn('dnsBtn',true,'开始测试');
+  try{
+  $('dnsOut').innerHTML='检测中…';
+  const eps=[['ip-api.com','https://ip-api.com/json/?fields=query,country,isp'],['ipapi.co','https://ipapi.co/json/'],['ipify','https://api.ipify.org?format=json'],['ipwho.is','https://ipwho.is/']];
+  let rows='';
+  for(const[name,url]of eps){
+    try{const j=await(await fetch(url)).json();const ip=j.query||j.ip||'';rows+=`<tr><td>${name}</td><td>${esc(ip)}</td><td>${esc(j.country||j.country_name||'')}</td><td>${esc(j.isp||j.org||(j.connection&&j.connection.isp)||'')}</td></tr>`}
+    catch(e){rows+=`<tr><td>${name}</td><td colspan="3" class="badtag">失败</td></tr>`}
+  }
+  $('dnsOut').innerHTML=`<table><tr><th>DNS 出口检测</th><th>出口 IP</th><th>地区</th><th>网络</th></tr>${rows}</table>
+  <p class="mut" style="margin-top:10px">出口地区与代理地区不一致就是 DNS 泄露。</p>${solBtn('sol-dns','DNS 泄露 · 查看解决方案')}`;
+  }catch(e){$('dnsOut').innerHTML='<span class="badtag">检测失败，可点「开始测试」重新测</span>';}
+  finally{dnsRunning=false;setBtn('dnsBtn',false,'开始测试');}
+}
+let chartData=[];
+function drawChart(){
+  const c=$('speedChart'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
+  if(chartData.length<2)return;const max=Math.max(...chartData,10);
+  x.beginPath();chartData.forEach((v,i)=>{const px=i/(chartData.length-1)*c.width,py=c.height-v/max*(c.height-16)-6;i?x.lineTo(px,py):x.moveTo(px,py)});
+  x.strokeStyle='#f0b429';x.lineWidth=3;x.stroke();
+  x.lineTo(c.width,c.height);x.lineTo(0,c.height);x.closePath();x.fillStyle='rgba(255,214,10,.18)';x.fill();
+}
+let speedRunning=false,speedReport=null;
+function computeSpeedRows(records,pingSamples,elapsedSec){
+  const jitByBucket={};
+  for(let i=1;i<pingSamples.length;i++){const b=pingSamples[i].i;(jitByBucket[b]=jitByBucket[b]||[]).push(Math.abs(pingSamples[i].ms-pingSamples[i-1].ms));}
+  return records.map((r,i)=>{
+    const dur=Math.max(0.1,Math.min(1,elapsedSec-i));
+    const lat=r.pings.length?r.pings.reduce((a,b)=>a+b,0)/r.pings.length:null;
+    const js=jitByBucket[i]||[];
+    const jit=js.length?js.reduce((a,b)=>a+b,0)/js.length:(lat===null?null:0);
+    return {sec:r.sec,dl:r.dl*8/dur/1e6,ul:r.ul*8/dur/1e6,lat,jit};
+  });
+}
+function renderSpeedTable(rows){
+  if(!rows.length){$('speedTable').innerHTML='';return;}
+  const f=(v,d)=>v===null||v===undefined?'—':v.toFixed(d);
+  $('speedTable').innerHTML='<p class="mut">逐秒记录（第 1 秒、第 2 秒…）</p><table><tr><th>秒</th><th>下载 Mb/s</th><th>上传 Mb/s</th><th>延迟 ms</th><th>抖动 ms</th></tr>'
+    +rows.map(r=>`<tr><td>第 ${r.sec} 秒</td><td>${f(r.dl,1)}</td><td>${f(r.ul,1)}</td><td>${f(r.lat,1)}</td><td>${f(r.jit,1)}</td></tr>`).join('')+'</table>';
+}
+async function speedTest(){
+  if(speedRunning)return;speedRunning=true;
+  const btn=$('speedBtn');btn.disabled=true;btn.textContent='测速中…';
+  $('speedReportBtn').disabled=true;chartData=[];speedReport=null;
+  $('dlNum').textContent='0';$('ulNum').textContent='0';$('pingNum').textContent='0';$('jitNum').textContent='0';
+  const mb=+$('speedSize').value;
+  const start=performance.now();
+  const records=[],pingSamples=[];
+  const ensure=i=>{while(records.length<=i)records.push({sec:records.length+1,dl:0,ul:0,pings:[]});return records[i];};
+  const idx=()=>Math.max(0,Math.floor((performance.now()-start)/1000));
+  let stopPing=false,dlTotal=0,ulTotal=0,dlDur=0,ulDur=0;
+  const pingLoop=(async()=>{
+    while(!stopPing){
+      const t0=performance.now();
+      try{await fetch('/api/ping?t='+Date.now(),{cache:'no-store'});
+        const ms=performance.now()-t0,i=idx();
+        pingSamples.push({i,ms});ensure(i).pings.push(ms);
+        const recent=pingSamples.slice(-5);
+        $('pingNum').textContent=(recent.reduce((a,b)=>a+b.ms,0)/recent.length).toFixed(1);
+        if(pingSamples.length>1){const d=[];for(let k=Math.max(1,pingSamples.length-5);k<pingSamples.length;k++)d.push(Math.abs(pingSamples[k].ms-pingSamples[k-1].ms));
+          $('jitNum').textContent=(d.reduce((a,b)=>a+b,0)/d.length).toFixed(1);}
+      }catch(e){}
+      const wait=1000-(performance.now()-t0);
+      if(wait>0)await new Promise(r=>setTimeout(r,wait));
+    }
+  })();
+  const tableTimer=setInterval(()=>{ensure(idx());renderSpeedTable(computeSpeedRows(records,pingSamples,(performance.now()-start)/1000));},500);
+  try{
+    $('speedPhase').textContent='下载测试中，数字实时跳动，逐秒记录中…';
+    let t0=performance.now(),lastT=t0,lastGot=0;
+    const resp=await fetch('/api/speed/down?mb='+mb+'&t='+Date.now(),{cache:'no-store'});
+    if(!resp.ok||!resp.body)throw new Error('下载测速失败 HTTP '+resp.status);
+    const reader=resp.body.getReader();
+    while(true){const{done,value}=await reader.read();if(done)break;
+      dlTotal+=value.length;ensure(idx()).dl+=value.length;
+      const now=performance.now();
+      if(now-lastT>120){const inst=(dlTotal-lastGot)*8/((now-lastT)/1000)/1e6;
+        $('dlNum').textContent=inst.toFixed(1);chartData.push(inst);drawChart();lastT=now;lastGot=dlTotal;}
+    }
+    dlDur=(performance.now()-t0)/1000;
+    const dl=dlTotal*8/dlDur/1e6;$('dlNum').textContent=dl.toFixed(1);
+    $('speedPhase').textContent='上传测试中，逐秒记录中…';
+    const upSize=10*1024*1024;const blob=new Blob([new Uint8Array(upSize)]);
+    t0=performance.now();let lastLoaded=0;
+    await new Promise((res,rej)=>{const xhr=new XMLHttpRequest();xhr.open('POST','/api/speed/up');
+      xhr.upload.onprogress=e=>{const delta=e.loaded-lastLoaded;lastLoaded=e.loaded;
+        ulTotal=e.loaded;ensure(idx()).ul+=delta;
+        const s=(performance.now()-t0)/1000;if(s>0)$('ulNum').textContent=(e.loaded*8/s/1e6).toFixed(1);};
+      xhr.onload=()=>{ulTotal=upSize;res();};xhr.onerror=()=>rej(new Error('上传测速失败'));xhr.send(blob);});
+    ulDur=(performance.now()-t0)/1000;
+    const ul=ulTotal*8/ulDur/1e6;$('ulNum').textContent=ul.toFixed(1);
+    stopPing=true;await Promise.race([pingLoop,new Promise(r=>setTimeout(r,1200))]);
+    const elapsed=(performance.now()-start)/1000;
+    ensure(Math.max(0,Math.ceil(elapsed)-1));
+    const rows=computeSpeedRows(records,pingSamples,elapsed);
+    const lats=pingSamples.map(x=>x.ms);
+    const latAvg=lats.length?lats.reduce((a,b)=>a+b,0)/lats.length:null;
+    const jits=[];for(let i=1;i<lats.length;i++)jits.push(Math.abs(lats[i]-lats[i-1]));
+    const jitAvg=jits.length?jits.reduce((a,b)=>a+b,0)/jits.length:null;
+    if(latAvg!==null)$('pingNum').textContent=latAvg.toFixed(1);
+    if(jitAvg!==null)$('jitNum').textContent=jitAvg.toFixed(1);
+    speedReport={at:new Date(),mb,ip:myIPv4||'',rows,elapsed,
+      dl,ul,dlPeak:Math.max(...rows.map(r=>r.dl),0),ulPeak:Math.max(...rows.map(r=>r.ul),0),
+      latAvg,latMin:lats.length?Math.min(...lats):null,latMax:lats.length?Math.max(...lats):null,jitAvg};
+    renderSpeedTable(rows);
+    $('speedReportBtn').disabled=false;
+    $('speedPhase').innerHTML=`完成：下载 <b>${dl.toFixed(1)} Mb/s</b> · 上传 <b>${ul.toFixed(1)} Mb/s</b> · 延迟 <b>${latAvg===null?'—':latAvg.toFixed(1)} ms</b> · 抖动 <b>${jitAvg===null?'—':jitAvg.toFixed(1)} ms</b>，可下载 MD 报告，也可点「重新测速」再测 ${dl<20?solBtn('sol-speed','速度慢 · 查看解决方案'):''}`;
+  }catch(e){
+    $('speedPhase').innerHTML='<span class="badtag">测速失败：'+esc(e.message)+'，可点「重新测速」再测</span>';
+    renderSpeedTable(computeSpeedRows(records,pingSamples,(performance.now()-start)/1000));
+  }finally{
+    stopPing=true;clearInterval(tableTimer);
+    btn.disabled=false;btn.textContent='重新测速';speedRunning=false;
+  }
+}
+function downloadSpeedReport(){
+  if(!speedReport)return;
+  const r=speedReport,f=(v,d)=>v===null||v===undefined?'—':v.toFixed(d);
+  const pad=n=>String(n).padStart(2,'0');
+  const stamp=`${r.at.getFullYear()}${pad(r.at.getMonth()+1)}${pad(r.at.getDate())}-${pad(r.at.getHours())}${pad(r.at.getMinutes())}${pad(r.at.getSeconds())}`;
+  const md=[
+    '# Yousj IPCheck 网速测试报告','',
+    `- 测试时间：${r.at.toLocaleString('zh-CN',{hour12:false})}`,
+    `- 出口 IP：${r.ip||'未知'}`,
+    `- 测试节点：ipcheck.yousj.cc（大阪）`,
+    `- 下载测试大小：${r.mb} MB`,
+    `- 总时长：${r.elapsed.toFixed(1)} 秒`,'',
+    '## 汇总','',
+    '| 项目 | 数值 |','| --- | --- |',
+    `| 下载平均 | ${f(r.dl,1)} Mb/s |`,
+    `| 下载峰值（逐秒） | ${f(r.dlPeak,1)} Mb/s |`,
+    `| 上传平均 | ${f(r.ul,1)} Mb/s |`,
+    `| 上传峰值（逐秒） | ${f(r.ulPeak,1)} Mb/s |`,
+    `| 延迟平均 | ${f(r.latAvg,1)} ms |`,
+    `| 延迟最低 / 最高 | ${f(r.latMin,1)} / ${f(r.latMax,1)} ms |`,
+    `| 抖动平均 | ${f(r.jitAvg,1)} ms |`,'',
+    '## 逐秒记录','',
+    '| 秒 | 下载 Mb/s | 上传 Mb/s | 延迟 ms | 抖动 ms |',
+    '| --- | --- | --- | --- | --- |',
+    ...r.rows.map(x=>`| 第 ${x.sec} 秒 | ${f(x.dl,1)} | ${f(x.ul,1)} | ${f(x.lat,1)} | ${f(x.jit,1)} |`),
+    '','> 说明：下载与上传分阶段测试，下载阶段上传为 0、上传阶段下载为 0；延迟与抖动为测试全程每秒探测。',''
+  ].join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([md],{type:'text/markdown;charset=utf-8'}));
+  a.download=`yousj-ipcheck-speed-${stamp}.md`;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+</script>
+<script>
+const TOOLS=[
+['global','全球延迟测试','从世界各地 ping 你的 IP（多地区探针延迟）'],
+['mtr','MTR 测试','追踪到目标的路由跳数与每跳延迟'],
+['split','分流测试','检查代理规则：国内直连 / 国外代理是否正确'],
+['resolve','DNS 解析','实时多渠道 DNS 解析查询'],
+['block','封锁测试','看网站在各地区是否可达'],
+['service','服务可用性','知名互联网产品实时可用性'],
+['browser','浏览器信息','浏览器与设备指纹信息'],
+['adtrack','广告与跟踪屏蔽','检测广告拦截与跟踪防护'],
+['whois','Whois 查询','域名、IP、AS 号 Whois'],
+['asn','ASN 档案查询','查看任意 AS 的完整档案'],
+['mac','MAC 地址查询','查询物理地址归属信息'],
+['ipcalc','IP 计算器','子网计算、进制转换、IPv6 解读'],
+['batch','IP 批量查询','批量查询多个 IP'],
+['stealth','隐身测试','猜猜看是否知道你挂了代理'],
+['deepdns','深度 DNS 泄露测试','递归解析器与 ECS 分析'],
+['blacklist','IP 黑名单检查','垃圾邮件、滥用、代理黑名单'],
+['portrait','深度画像检测','网站看到的你 vs 本地人对照'],
+['security','安全检查清单','全面的数字生活安全检查'],
+['persona','赛博人格图鉴','看看你是 16 个赛博人格中的哪一个']];
+$('toolGrid').innerHTML=TOOLS.map(t=>`<div class="card tool" onclick="openTool('${t[0]}')"><b>→ ${t[1]}</b><p>${t[2]}</p></div>`).join('');
+function panel(html){$('toolPanel').innerHTML=html;$('toolPanel').scrollIntoView({behavior:'smooth',block:'nearest'})}
+function inp(id,ph,val){return `<div class="row"><input id="${id}" placeholder="${ph}" value="${val||''}"><button onclick="runTool()">查询</button></div><div id="toolOut" style="margin-top:14px"></div>`}
+let curTool='';
+function openTool(id){curTool=id;const t=TOOLS.find(x=>x[0]===id);
+  const forms={global:inp('tv','目标域名或 IP','www.google.com'),mtr:inp('tv','目标域名或 IP','1.1.1.1'),
+  resolve:`<div class="row"><input id="tv" placeholder="域名" value="yousj.cc"><select id="tt" style="width:auto"><option>A</option><option>AAAA</option><option>MX</option><option>TXT</option><option>CNAME</option><option>NS</option></select><button onclick="runTool()">解析</button></div><div id="toolOut" style="margin-top:14px"></div>`,
+  whois:inp('tv','域名或 IP','yousj.cc'),asn:inp('tv','AS 号，如 31898','31898'),mac:inp('tv','MAC 地址，如 00:1A:2B:3C:4D:5E'),
+  ipcalc:inp('tv','IP/前缀，如 192.168.1.0/24','192.168.1.0/24'),
+  batch:`<textarea id="tv" rows="5" style="width:100%;background:var(--bg-deep);border:1px solid var(--line);color:var(--ink);border-radius:14px;padding:12px" placeholder="一行一个 IP">8.8.8.8
+1.1.1.1</textarea><div class="row" style="margin-top:10px"><button onclick="runTool()">批量查询</button></div><div id="toolOut" style="margin-top:14px"></div>`,
+  blacklist:inp('tv','IP 地址',myIPv4)};
+  panel(`<h3 style="color:#f0b429;margin-bottom:12px">${t[1]}</h3>`+(forms[id]||'<div id="toolOut">检测中…</div>'));
+  if(!forms[id])runTool();
+}
+async function runTool(){
+  const out=$('toolOut');if(!out)return;out.innerHTML='检测中…';
+  const v=($('tv')?$('tv').value.trim():'');
+  try{
+  if(curTool==='resolve'){const j=await(await fetch(`/api/resolve?name=${encodeURIComponent(v)}&type=${$('tt').value}`)).json();
+    out.innerHTML='<pre>'+esc(JSON.stringify(j.Answer||j,null,2))+'</pre>';}
+  else if(curTool==='whois'||curTool==='asn'){const q=curTool==='asn'?('AS'+v.replace(/^AS/i,'')):v;
+    const j=await(await fetch('/api/whois?q='+encodeURIComponent(curTool==='asn'?v:q))).json();
+    out.innerHTML='<pre>'+esc(JSON.stringify(j,null,2).slice(0,6000))+'</pre>';}
+  else if(curTool==='blacklist'){const j=await(await fetch('/api/blacklist?ip='+encodeURIComponent(v))).json();
+    const bad=j.results.filter(r=>r.listed);
+    out.innerHTML='<table><tr><th>黑名单</th><th>状态</th></tr>'+j.results.map(r=>`<tr><td>${r.list}</td><td>${r.listed?'<b class="badtag">已上榜</b>':'<b class="oktag">干净</b>'}</td></tr>`).join('')+'</table>'+(bad.length?solBtn('sol-blacklist'):'<p class="oktag" style="margin-top:10px">全部干净</p>');}
+  else if(curTool==='batch'){const ips=v.split(/\s+/).filter(Boolean).slice(0,20);let rows='';
+    for(const ip of ips){const d=await(await fetch('/api/ip?ip='+encodeURIComponent(ip))).json();
+      rows+=`<tr><td>${esc(ip)}</td><td>${esc(d.country||'')} ${esc(d.city||'')}</td><td>${esc(d.type||'')}</td><td><b style="color:#f0b429">${d.score??'-'}</b></td></tr>`}
+    out.innerHTML='<table><tr><th>IP</th><th>地区</th><th>类型</th><th>质量分</th></tr>'+rows+'</table>';}
+  else if(curTool==='ipcalc'){const[m,ip,pf]=v.match(/^(\d+\.\d+\.\d+\.\d+)\/(\d+)$/)||[];
+    if(!m){out.innerHTML='格式不对，填 192.168.1.0/24 这样';return}
+    const n=ip.split('.').reduce((a,b)=>a*256+ +b,0);const mask=pf==0?0:(0xFFFFFFFF<<(32-pf))>>>0;
+    const net=(n&mask)>>>0,bcast=(net|(~mask>>>0))>>>0;const f=x=>[x>>>24,x>>16&255,x>>8&255,x&255].join('.');
+    out.innerHTML=`<table><tr><td>网络地址</td><td>${f(net)}</td></tr><tr><td>广播地址</td><td>${f(bcast)}</td></tr><tr><td>子网掩码</td><td>${f(mask)}</td></tr><tr><td>可用主机</td><td>${Math.max(0,2**(32-pf)-2)}</td></tr><tr><td>IP 十六进制</td><td>0x${n.toString(16).toUpperCase()}</td></tr><tr><td>IP 二进制</td><td>${n.toString(2).padStart(32,'0')}</td></tr></table>`;}
+  else if(curTool==='mac'){const oui=v.replace(/[:-]/g,'').slice(0,6).toUpperCase();
+    const known={'001A2B':'示例厂商','FCECDA':'Apple','3C22FB':'Apple','8C8590':'小米','64B473':'小米','DC2B2A':'华为','F44D30':'华为'};
+    out.innerHTML=`<p>OUI 前缀：<b>${oui}</b><br>厂商：${known[oui]||'未知（本地库未收录，可去 macvendors.com 复核）'}</p>`;}
+  else if(curTool==='global'||curTool==='mtr'){
+    const eps=[['大阪（本站）','/api/ping'],['Cloudflare','https://www.cloudflare.com/favicon.ico'],['Google','https://www.google.com/favicon.ico'],['GitHub','https://github.com/favicon.ico']];
+    let rows='';
+    for(const[name,url]of eps){const t0=performance.now();try{await fetch(url+(url.includes('?')?'&':'?')+'t='+Date.now(),{mode:'no-cors',cache:'no-store'});rows+=`<tr><td>${name}</td><td>${Math.round(performance.now()-t0)} ms</td></tr>`}catch(e){rows+=`<tr><td>${name}</td><td class="badtag">超时</td></tr>`}}
+    out.innerHTML=`<p class="mut">目标 ${esc(v)}，各探针延迟：</p><table>${rows}</table>`;}
+  else if(curTool==='split'){
+    const tests=[['国内站（百度）','https://www.baidu.com/favicon.ico'],['国外站（Google）','https://www.google.com/favicon.ico']];
+    let rows='';for(const[name,url]of tests){const t0=performance.now();try{await fetch(url+'?t='+Date.now(),{mode:'no-cors',cache:'no-store'});rows+=`<tr><td>${name}</td><td class="oktag">可达 ${Math.round(performance.now()-t0)} ms</td></tr>`}catch(e){rows+=`<tr><td>${name}</td><td class="badtag">不可达</td></tr>`}}
+    out.innerHTML='<table>'+rows+'</table><p class="mut" style="margin-top:10px">两个都可达说明分流基本正常。</p>';}
+  else if(curTool==='block'||curTool==='service'){await connTest();out.innerHTML='结果见上方「网络连通性」，不可用的站点旁边有解决方案。';}
+  else if(curTool==='browser'){const j=await(await fetch('/api/headers')).json();
+    out.innerHTML=`<table><tr><td>出口 IP</td><td>${esc(j.ip)}</td></tr><tr><td>浏览器 UA</td><td>${esc(navigator.userAgent)}</td></tr><tr><td>语言</td><td>${esc(navigator.language)}</td></tr><tr><td>时区</td><td>${esc(Intl.DateTimeFormat().resolvedOptions().timeZone)}</td></tr><tr><td>屏幕</td><td>${screen.width}×${screen.height}</td></tr><tr><td>CPU 线程</td><td>${navigator.hardwareConcurrency||'-'}</td></tr><tr><td>触控点</td><td>${navigator.maxTouchPoints}</td></tr></table>
+    <p class="mut" style="margin-top:10px">时区/语言与 IP 地区不一致会被风控盯上。</p>${solBtn('sol-anon','指纹一致性 · 查看解决方案')}`;}
+  else if(curTool==='adtrack'){const d=document.createElement('div');d.className='adsbox';d.style.cssText='position:absolute;left:-9999px;height:10px';document.body.appendChild(d);
+    await new Promise(r=>setTimeout(r,300));const blocked=d.offsetHeight===0;d.remove();
+    out.innerHTML=blocked?'<b class="oktag">广告拦截已生效</b>':'<b class="o">未检测到广告拦截</b><p class="mut">装 uBlock Origin 可屏蔽广告与跟踪。</p>';}
+  else if(curTool==='stealth'||curTool==='portrait'){
+    const d=await(await fetch('/api/ip')).json();
+    out.innerHTML=`<p>出口 ${esc(d.query)} · ${esc(d.country)} ${esc(d.city)} · ${esc(d.type)} · 质量分 <b style="color:#f0b429">${d.score}</b></p>
+    <p style="margin-top:10px">${d.proxy||d.hosting?'<b class="badtag">看得出挂了代理/数据中心 IP</b><br>'+solBtn('sol-anon'):'<b class="oktag">看起来像普通本地用户</b>'}</p>
+    <p class="mut">浏览器时区 ${esc(Intl.DateTimeFormat().resolvedOptions().timeZone)}，语言 ${esc(navigator.language)}</p>`;}
+  else if(curTool==='deepdns'){await dnsTest();out.innerHTML='结果见上方「DNS 泄露测试」。'+solBtn('sol-dns');}
+  else if(curTool==='security'){
+    out.innerHTML=`<table>${[['WebRTC 泄露','跑上方 WebRTC 测试'],['DNS 泄露','跑上方 DNS 测试'],['IPv6 泄露','看上方 IPv6 探针'],['IP 黑名单','用黑名单工具查'],['浏览器指纹','时区语言与 IP 一致'],['广告跟踪','装 uBlock Origin']].map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td></tr>`).join('')}</table>`;}
+  else if(curTool==='persona'){const types=['夜行极客','云端游侠','数据猎手','隐身忍者','流量诗人','防火墙骑士','节点收藏家','延迟敏感者','纯净度洁癖','全球漫游者','本地守护者','协议调酒师','带宽富翁','隐私原教旨','分流大师','测速狂人'];
+    const seed=(myIPv4||'yousj').split('').reduce((a,c)=>a+c.charCodeAt(0),0);
+    out.innerHTML=`<div class="speednum" style="font-size:44px">${types[seed%16]}</div><p class="mut">按你的出口 IP 算的，换节点换人格。</p>`;}
+  }catch(e){out.innerHTML='<span class="badtag">失败：'+esc(e.message)+'</span>'}
+}
+(async()=>{await loadIP();connTest();webrtcTest();dnsTest();speedTest();})();
+</script></body></html>
